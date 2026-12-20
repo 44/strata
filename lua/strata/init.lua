@@ -39,15 +39,18 @@ local log = {
     end,
 }
 
-local function init_log(lvl, console, ntf_lvl)
-    local ok, pl = pcall(require, "plenary.log")
-    if ok then
-        log_file = pl.new({
-            plugin = "strata",
-            level = lvl,
-            use_console = console,
-        })
+local function parse_log_level(lvl)
+    if type(lvl) == "number" then
+        return lvl
     end
+    return vim.log.levels[tostring(lvl or "debug"):upper()] or vim.log.levels.DEBUG
+end
+
+local function init_log(lvl, console, ntf_lvl)
+    log_file = vim.log.new({
+        name = "strata",
+        level = parse_log_level(lvl),
+    })
     notify_level = ntf_lvl or vim.log.levels.WARN
     log.debug(
         "Logging initialized at level: "
